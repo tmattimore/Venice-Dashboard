@@ -86,6 +86,19 @@ h1 em { color: var(--aqua); font-family: Georgia, serif; font-weight: 400; }
 .confidence.onchain { color: var(--aqua); background: rgba(71, 224, 194, .08); }
 .confidence.derived { color: var(--violet); background: rgba(167, 139, 250, .08); }
 .confidence.disclosed { color: var(--amber); background: rgba(248, 189, 103, .08); }
+.confidence-link {
+  text-decoration: none;
+  transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.confidence-link:hover {
+  color: #8ff5df;
+  background: rgba(71, 224, 194, .15);
+  box-shadow: 0 0 0 1px rgba(71, 224, 194, .22);
+}
+.confidence-link:focus-visible {
+  outline: 1px solid var(--aqua);
+  outline-offset: 3px;
+}
 .metric-value { font: 42px var(--font-geist-mono), monospace; margin: 26px 0 6px; letter-spacing: -.055em; }
 .metric-value span { color: var(--muted); font-size: 22px; margin-left: 4px; }
 .metric-sub { color: var(--muted); font-size: 11px; }
