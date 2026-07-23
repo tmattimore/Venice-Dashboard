@@ -76,7 +76,7 @@ export default function Home() {
       <section className="hero" id="top">
         <div>
           <div className="eyebrow">Venice token economy · Research snapshot</div>
-          <h1>Is Venice growth<br />reaching <em>VVV?</em></h1>
+          <h1>Venice Growth<br />and <em>$VVV</em></h1>
           <p className="hero-copy">
             Follow dilution, burns, capital lock-up, and tokenized inference in one
             investor-grade view.

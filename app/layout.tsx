@@ -10,13 +10,13 @@ export const metadata: Metadata = {
   description: "Investor-grade analytics for VVV supply, burns, staking, and the DIEM tokenized inference economy on Base.",
   openGraph: {
     title: "VVV Intelligence",
-    description: "Is Venice growth reaching VVV? Independent analytics for VVV + DIEM on Base.",
+    description: "Venice Growth and $VVV. Independent analytics for VVV + DIEM on Base.",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "VVV Intelligence investor analytics dashboard" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "VVV Intelligence",
-    description: "Is Venice growth reaching VVV?",
+    description: "Venice Growth and $VVV",
     images: ["/og.png"],
   },
 };
