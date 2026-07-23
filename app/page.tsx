@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+const repositoryUrl = "https://github.com/tmattimore/Venice-Dashboard";
+const dashboardSourceUrl = `${repositoryUrl}/blob/main/app/page.tsx`;
+const methodologySourceUrl = `${repositoryUrl}/blob/main/README.md`;
 const baseScanContracts = {
   vvv: "https://basescan.org/token/0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf",
   staking: "https://basescan.org/address/0x321b7ff75154472B18EDb199033fF4D116F340Ff",
@@ -149,6 +152,7 @@ export default function Home() {
           <a href="#diem">DIEM</a>
           <a href="#signals">Signals</a>
           <a href="#methodology">Methodology</a>
+          <a href={repositoryUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
         </nav>
         <div className="network-status">
           <span className="status-dot" />
@@ -251,6 +255,9 @@ export default function Home() {
             ))}
           </div>
         </div>
+        <a className="audit-link" href={dashboardSourceUrl} target="_blank" rel="noreferrer">
+          Audit monetary-policy values on GitHub <span>↗</span>
+        </a>
 
         <div className="policy-grid">
           <article className="panel chart-panel">
@@ -334,6 +341,9 @@ export default function Home() {
             label="View the DIEM token contract on BaseScan"
           />
         </div>
+        <a className="audit-link" href={dashboardSourceUrl} target="_blank" rel="noreferrer">
+          Audit DIEM values on GitHub <span>↗</span>
+        </a>
 
         <div className="diem-grid">
           <article className="panel curve-panel">
@@ -379,6 +389,9 @@ export default function Home() {
           </div>
           <Confidence kind="derived" />
         </div>
+        <a className="audit-link" href={dashboardSourceUrl} target="_blank" rel="noreferrer">
+          Audit business-signal examples on GitHub <span>↗</span>
+        </a>
 
         <div className="signals-grid">
           <article className="panel feed-panel">
@@ -438,6 +451,14 @@ export default function Home() {
             derived calculations; dated company disclosures never masquerade as
             onchain facts.
           </p>
+          <p>
+            The current snapshot values are public in the repository. Read the
+            metric glossary and audit limitations before relying on a number.
+          </p>
+          <div className="method-source-links">
+            <a href={methodologySourceUrl} target="_blank" rel="noreferrer">Metric glossary on GitHub ↗</a>
+            <a href={dashboardSourceUrl} target="_blank" rel="noreferrer">Dashboard source ↗</a>
+          </div>
           <div className="confidence-key">
             <Confidence kind="chain" /><span>Direct contract state or decoded event</span>
             <Confidence kind="derived" /><span>Reproducible calculation from public inputs</span>
@@ -462,7 +483,10 @@ export default function Home() {
           <span><strong>VVV Intelligence</strong><small>Independent research</small></span>
         </div>
         <p>Data is informational and not investment advice. Not affiliated with or endorsed by Venice AI.</p>
-        <div><a href="#top">Back to top ↑</a></div>
+        <div className="footer-links">
+          <a href={repositoryUrl} target="_blank" rel="noreferrer">Audit on GitHub ↗</a>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
     </main>
   );
