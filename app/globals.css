@@ -214,6 +214,19 @@ h2 { font-size: 34px; letter-spacing: -.035em; margin: 0 0 7px; font-weight: 520
 .method-source-links a { color: var(--aqua); font: 11px var(--font-geist-mono), monospace; }
 .method-source-links a:hover { color: var(--text); }
 .confidence-key { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 9px 12px; color: var(--muted); font-size: 10px; }
+.assumption-register { margin-top: 30px; border-top: 1px solid #24413c; }
+.assumption-register-head { padding: 17px 0 15px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; border-bottom: 1px solid #1c3732; }
+.assumption-register-head small { color: var(--muted); font-size: 9px; }
+.assumption-register article { padding: 16px 0; border-bottom: 1px solid #1c3732; }
+.assumption-register h3 { margin: 8px 0 6px; font-size: 12px; font-weight: 550; }
+.assumption-register p, .assumption-register article > small { display: block; margin: 0; color: #9cacaa; font-size: 10px; line-height: 1.55; }
+.assumption-register article > small { color: var(--faint); margin-top: 5px; }
+.assumption-register code { color: var(--text); font: 10px var(--font-geist-mono), monospace; }
+.assumption-class { display: inline-flex; padding: 3px 6px; border: 1px solid; border-radius: 2px; text-transform: uppercase; letter-spacing: .08em; font: 8px var(--font-geist-mono), monospace; }
+.assumption-class.observed { color: var(--aqua); border-color: #1f5a50; background: #102a25; }
+.assumption-class.mechanical { color: #b9a5ff; border-color: #443b68; background: #201c35; }
+.assumption-class.modeled { color: var(--amber); border-color: #59451f; background: #2a2213; }
+.assumption-class.unknown { color: #d28f8c; border-color: #5a302e; background: #2a1817; }
 .method-button { width: 100%; margin-top: 25px; padding: 13px 0; background: transparent; border: 0; border-top: 1px solid #1c3732; border-bottom: 1px solid #1c3732; color: var(--text); display: flex; justify-content: space-between; cursor: pointer; font-size: 11px; }
 .method-button span { color: var(--aqua); }
 .method-detail { padding: 15px 0 0; }
@@ -259,6 +272,7 @@ footer > div:last-child { text-align: right; color: var(--muted); font-size: 10p
   .burn-row > span:nth-child(3) { display: none; }
   .methodology { padding-top: 55px; padding-bottom: 55px; gap: 35px; }
   .methodology h2 { font-size: 38px; }
+  .assumption-register-head { align-items: flex-start; flex-direction: column; gap: 5px; }
   footer { grid-template-columns: 1fr; padding: 35px 0; }
   footer p, footer > div:last-child { text-align: left; }
 }

@@ -464,6 +464,48 @@ export default function Home() {
             <Confidence kind="derived" /><span>Reproducible calculation from public inputs</span>
             <Confidence kind="disclosed" /><span>Dated public statement from Venice</span>
           </div>
+          <div className="assumption-register" aria-labelledby="assumption-register-title">
+            <div className="assumption-register-head">
+              <span className="eyebrow" id="assumption-register-title">Assumption register</span>
+              <small>What each signal can—and cannot—support</small>
+            </div>
+            <article>
+              <span className="assumption-class observed">Observed</span>
+              <h3>Burns and payment inputs</h3>
+              <p>VVV burn events, VVV amounts, transaction times, and verified USDC swap inputs are public Base data.</p>
+              <small>Does not by itself reveal revenue, customer type, usage, churn, or the share of revenue allocated to a discretionary buyback.</small>
+            </article>
+            <article>
+              <span className="assumption-class mechanical">Mechanical</span>
+              <h3>API credit purchases</h3>
+              <p><code>verified credit-burn USD × 20</code>, based on the disclosed $5 burn per $100 of credits purchased.</p>
+              <small>This estimates prepaid purchases or billings—not credits consumed, recognized revenue, recurring revenue, or ARR. Prefer verified USDC input; historical VVV price is a fallback.</small>
+            </article>
+            <article>
+              <span className="assumption-class mechanical">Mechanical</span>
+              <h3>Subscription events</h3>
+              <p>Classified $2 / $5 / $10 burns count qualifying tier events under the published program.</p>
+              <small>They do not establish renewals, active subscribers, refunds, churn, or MRR. “New subscription” versus “every payment” must be verified before treating later events as renewals.</small>
+            </article>
+            <article>
+              <span className="assumption-class modeled">Modeled</span>
+              <h3>Revenue and ARR scenarios</h3>
+              <p>Any gross-up, API-to-subscription multiplier, churn rate, tier mix, or annualization is an analyst input and must be displayed beside the output.</p>
+              <small>Venice’s $70M+ figure is a dated, management-disclosed annualized run rate—not audited trailing revenue. Short-window pace × 365 is not ARR.</small>
+            </article>
+            <article>
+              <span className="assumption-class mechanical">Mechanical</span>
+              <h3>Net issuance and “deflation”</h3>
+              <p><code>VVV issued − VVV burned</code> over the same block-time window. Deflation begins only when token units burned exceed token units issued.</p>
+              <small>A dollar threshold such as ~$37M at ~$12.50/VVV is a price-sensitive snapshot: approximately 3M VVV annual emissions × token price. It is not a fixed protocol threshold.</small>
+            </article>
+            <article>
+              <span className="assumption-class unknown">Unknown</span>
+              <h3>Usage and revenue recognition</h3>
+              <p>Actual API consumption, unused balances, enterprise contracts, offchain payments, refunds, and accounting recognition are not publicly observable today.</p>
+              <small>DIEM deposited × $1/day measures maximum credit entitlement. It is capacity, not consumption or revenue.</small>
+            </article>
+          </div>
           <button className="method-button" onClick={() => setMethodOpen(!methodOpen)} aria-expanded={methodOpen}>
             {methodOpen ? "Close methodology" : "Open methodology"} <span>{methodOpen ? "−" : "+"}</span>
           </button>
