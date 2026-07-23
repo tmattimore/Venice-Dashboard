@@ -2,14 +2,65 @@
 
 import { useState } from "react";
 
-const netSeries = [
-  { month: "Feb", emissions: 500, burns: 42 },
-  { month: "Mar", emissions: 500, burns: 51 },
-  { month: "Apr", emissions: 417, burns: 44 },
-  { month: "May", emissions: 417, burns: 49 },
-  { month: "Jun", emissions: 333, burns: 57 },
-  { month: "Jul", emissions: 250, burns: 53 },
-];
+const policyWindows = {
+  "1M": {
+    series: [
+      { label: "W1", emissions: 62.5, burns: 11.5 },
+      { label: "W2", emissions: 62.5, burns: 13.8 },
+      { label: "W3", emissions: 62.5, burns: 12.2 },
+      { label: "W4", emissions: 62.5, burns: 15.5 },
+    ],
+    emissions: "+3.00M",
+    burns: "−0.64M",
+    net: "+2.36M",
+    netPercent: "≈ 2.9% of total supply",
+    coverage: "21.2%",
+    period: "Trailing 30-day annualized",
+  },
+  "3M": {
+    series: [
+      { label: "May", emissions: 417, burns: 49 },
+      { label: "Jun", emissions: 333, burns: 57 },
+      { label: "Jul", emissions: 250, burns: 53 },
+    ],
+    emissions: "+4.00M",
+    burns: "−0.64M",
+    net: "+3.36M",
+    netPercent: "≈ 4.2% of total supply",
+    coverage: "15.9%",
+    period: "Trailing 90-day annualized",
+  },
+  "6M": {
+    series: [
+      { label: "Feb", emissions: 500, burns: 42 },
+      { label: "Mar", emissions: 500, burns: 51 },
+      { label: "Apr", emissions: 417, burns: 44 },
+      { label: "May", emissions: 417, burns: 49 },
+      { label: "Jun", emissions: 333, burns: 57 },
+      { label: "Jul", emissions: 250, burns: 53 },
+    ],
+    emissions: "+4.83M",
+    burns: "−0.59M",
+    net: "+4.24M",
+    netPercent: "≈ 5.3% of total supply",
+    coverage: "12.2%",
+    period: "Trailing six-month annualized",
+  },
+  "1Y": {
+    series: [
+      { label: "Q3 ’25", emissions: 3500, burns: 61 },
+      { label: "Q4 ’25", emissions: 2250, burns: 104 },
+      { label: "Q1 ’26", emissions: 1750, burns: 137 },
+      { label: "Q2 ’26", emissions: 1167, burns: 150 },
+    ],
+    emissions: "+8.67M",
+    burns: "−0.45M",
+    net: "+8.22M",
+    netPercent: "≈ 10.2% of total supply",
+    coverage: "5.2%",
+    period: "Trailing twelve months",
+  },
+} as const;
 
 const burnFeed = [
   { type: "API credits", amount: "0.42 VVV", value: "$5.00", time: "14:32", tone: "cyan" },
@@ -48,8 +99,10 @@ function MiniSparkline({ points, color = "var(--aqua)" }: { points: number[]; co
 }
 
 export default function Home() {
-  const [window, setWindow] = useState("6M");
+  const [window, setWindow] = useState<keyof typeof policyWindows>("6M");
   const [methodOpen, setMethodOpen] = useState(false);
+  const policy = policyWindows[window];
+  const maxEmission = Math.max(...policy.series.map((item) => item.emissions));
 
   return (
     <main>
@@ -148,7 +201,7 @@ export default function Home() {
               <button
                 key={item}
                 className={window === item ? "active" : ""}
-                onClick={() => setWindow(item)}
+                onClick={() => setWindow(item as keyof typeof policyWindows)}
                 aria-pressed={window === item}
               >
                 {item}
@@ -167,33 +220,41 @@ export default function Home() {
               <div className="legend"><span className="emission-key" /> Emissions <span className="burn-key" /> Burns</div>
             </div>
             <div className="flow-chart" role="img" aria-label="Monthly VVV emissions compared with burns">
-              {netSeries.map((item) => (
-                <div className="chart-column" key={item.month}>
+              {policy.series.map((item) => (
+                <div className="chart-column" key={item.label}>
                   <div className="bars">
-                    <span className="emission-bar" style={{ height: `${item.emissions / 5}px` }} />
-                    <span className="burn-bar" style={{ height: `${Math.max(10, item.burns / 1.1)}px` }} />
+                    <span
+                      className="emission-bar"
+                      style={{ height: `${Math.max(18, (item.emissions / maxEmission) * 142)}px` }}
+                    />
+                    <span
+                      className="burn-bar"
+                      style={{ height: `${Math.max(8, (item.burns / maxEmission) * 142)}px` }}
+                    />
                   </div>
-                  <small>{item.month}</small>
+                  <small>{item.label}</small>
                 </div>
               ))}
             </div>
             <div className="chart-note">
-              <span>Current run rate</span>
-              <strong>+3.0M emitted</strong>
-              <strong>−0.59M organic burns</strong>
+              <span>{policy.period}</span>
+              <strong>{policy.emissions} emitted</strong>
+              <strong>{policy.burns} organic burns</strong>
             </div>
           </article>
 
           <article className="panel net-panel">
-            <div className="panel-kicker">Annualized net issuance</div>
-            <div className="net-number">+2.41M</div>
-            <div className="net-percent">≈ 3.0% of total supply</div>
+            <div className="panel-kicker">{policy.period}</div>
+            <div className="net-number">{policy.net}</div>
+            <div className="net-percent">{policy.netPercent}</div>
             <div className="equation">
-              <div><span>Gross emissions</span><strong>+3.00M</strong></div>
-              <div><span>Organic burns</span><strong>−0.59M</strong></div>
-              <div className="result"><span>Net issuance</span><strong>+2.41M</strong></div>
+              <div><span>Gross emissions</span><strong>{policy.emissions}</strong></div>
+              <div><span>Organic burns</span><strong>{policy.burns}</strong></div>
+              <div className="result"><span>Net issuance</span><strong>{policy.net}</strong></div>
             </div>
-            <p className="fine-print">Excludes the exceptional 32.5M unclaimed-airdrop burn.</p>
+            <p className="fine-print">
+              Burn coverage {policy.coverage}. Excludes the exceptional 32.5M unclaimed-airdrop burn.
+            </p>
           </article>
         </div>
 
