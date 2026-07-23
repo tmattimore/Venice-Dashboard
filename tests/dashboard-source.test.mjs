@@ -10,29 +10,39 @@ const [page, readme] = await Promise.all([
 ]);
 
 test("labels the dashboard as a dated research snapshot", () => {
-  assert.match(page, /Snapshot date/);
-  assert.match(page, /Historical research values/);
-  assert.match(page, /Research sample/);
+  assert.match(page, /Research snapshot/);
+  assert.match(page, /Historical values while the verified indexer is connected/);
+  assert.match(page, /Classified research events/);
   assert.match(readme, /static research snapshot/i);
   assert.match(readme, /not live readings/i);
 });
 
 test("keeps the central metric caveats visible", () => {
   assert.match(page, /Capacity ≠ usage/);
-  assert.match(page, /Purchases, not revenue/);
+  assert.match(page, /purchases and DIEM capacity do not reveal consumption/i);
   assert.match(page, /Not a financial yield/);
-  assert.match(page, /exceptional 32\.5M unclaimed-airdrop burn/);
+  assert.match(page, /Excludes the 32\.5M airdrop burn/);
   assert.match(readme, /organic burns ÷ gross emissions/);
   assert.match(readme, /not annual recurring revenue/i);
 });
 
 test("displays the material assumptions behind investor estimates", () => {
-  assert.match(page, /Assumption register/);
-  assert.match(page, /verified credit-burn USD × 20/);
+  assert.match(page, /Methodology & assumption register/);
+  assert.match(page, /verified credit-burn USD × 20|verified burn USD × 20/);
   assert.match(page, /VVV issued − VVV burned/);
-  assert.match(page, /not a fixed protocol threshold/i);
+  assert.match(page, /fixed USD deflation threshold/i);
   assert.match(page, /Actual API consumption/);
   assert.match(readme, /short-window pace multiplied by 365 is an annualized pace, not ARR/i);
+});
+
+test("renders a dense investor dashboard with contextual descriptions", () => {
+  assert.match(page, />8 metrics</);
+  assert.match(page, /Investor readout/);
+  assert.match(page, /Supply & monetary policy/);
+  assert.match(page, /VVV supply composition/);
+  assert.match(page, /Business & revenue signals/);
+  assert.match(page, /Company run rate/);
+  assert.match(page, /Every number includes its interpretation and evidence class/);
 });
 
 test("documents all dashboard metric groups for auditors", () => {
@@ -50,8 +60,8 @@ test("documents all dashboard metric groups for auditors", () => {
 
 test("links visitors to the public audit trail", () => {
   assert.match(page, /https:\/\/github\.com\/tmattimore\/Venice-Dashboard/);
-  assert.match(page, /Audit monetary-policy values on GitHub/);
-  assert.match(page, /Audit DIEM values on GitHub/);
-  assert.match(page, /Audit business-signal examples on GitHub/);
-  assert.match(page, /Metric glossary on GitHub/);
+  assert.match(page, /View inputs ↗/);
+  assert.match(page, /Glossary ↗/);
+  assert.match(page, /Source ↗/);
+  assert.match(page, /Audit on GitHub ↗/);
 });
