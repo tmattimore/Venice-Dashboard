@@ -26,6 +26,15 @@ test("keeps the central metric caveats visible", () => {
   assert.match(readme, /not annual recurring revenue/i);
 });
 
+test("displays the material assumptions behind investor estimates", () => {
+  assert.match(page, /Assumption register/);
+  assert.match(page, /verified credit-burn USD × 20/);
+  assert.match(page, /VVV issued − VVV burned/);
+  assert.match(page, /not a fixed protocol threshold/i);
+  assert.match(page, /Actual API consumption/);
+  assert.match(readme, /short-window pace multiplied by 365 is an annualized pace, not ARR/i);
+});
+
 test("documents all dashboard metric groups for auditors", () => {
   for (const heading of [
     "Headline metrics",

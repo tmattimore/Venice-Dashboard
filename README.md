@@ -128,6 +128,31 @@ treasury and vesting addresses.
 Ambiguous burns should remain `unclassified`. A similar dollar amount alone is
 not enough evidence to assign a subscription tier or purchase type.
 
+## Assumption register
+
+Dashboard outputs must identify their evidence class and display the material
+assumption beside the number:
+
+| Class | Permitted interpretation | Required caveat |
+|---|---|---|
+| **Observed** | Direct Base contract state, decoded events, VVV burned, transaction time, or verified USDC swap input | A burn does not by itself identify revenue, customer type, usage, or the revenue share used for discretionary buybacks. |
+| **Mechanical** | A reproducible transformation using a published rule | Show the rule, inputs, period, and units. The API-credit rule is `verified burn USD × 20` because $5 is burned per $100 purchased. This estimates prepaid purchases or billings, not usage, recognized revenue, recurring revenue, or ARR. |
+| **Modeled** | An analyst scenario using a gross-up, multiplier, churn rate, tier mix, or annualization | Display every input beside the output and never present the result as an onchain fact. A short-window pace multiplied by 365 is an annualized pace, not ARR. |
+| **Disclosed** | A dated statement from Venice or management | Preserve the speaker, date, and exact metric definition. The reported $70M+ annualized run rate is not audited trailing revenue. |
+| **Unknown** | Information that cannot currently be established from public data | Actual API consumption, unused credits, renewals, active subscriptions, churn, refunds, enterprise contracts, offchain payments, and accounting recognition remain unobservable. |
+
+Subscription burns of $2, $5, and $10 may count qualifying tier events after the
+execution path is verified. They must not be labeled renewals or MRR until the
+apparent discrepancy between public descriptions of “new subscriptions” and
+“every payment” is resolved.
+
+Token deflation is measured in VVV units over matched time windows:
+`VVV issued − VVV burned`. Dollar burn thresholds are price-dependent. For
+example, a claim that VVV becomes deflationary at approximately $37 million
+when VVV trades near $12.50 is mechanically equivalent to roughly
+`3 million VVV annual emissions × $12.50`; it is a point-in-time conversion,
+not a fixed protocol threshold.
+
 ## What an independent audit should verify
 
 1. Identify the canonical VVV, sVVV, DIEM, staking, locking, and API-access
