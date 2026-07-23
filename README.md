@@ -1,98 +1,170 @@
-# vinext-starter
+# VVV Intelligence
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+VVV Intelligence is an independent, read-only research website about the Venice
+token economy on Base. It is designed to answer one question:
 
-## Prerequisites
+> Is activity in the Venice ecosystem removing enough VVV from circulation to
+> offset token emissions, and what does DIEM represent in that system?
 
-- Node.js `>=22.13.0`
+This repository is public evidence for the website, not a reusable app template.
+The most useful place to start an audit is
+[`app/page.tsx`](app/page.tsx), which contains the displayed snapshot values and
+calculations.
 
-## Quick Start
+## Important status
 
-```bash
-npm install
-npm run dev
-npm run build
-```
+The current website is a **static research snapshot dated July 23, 2026**. Its
+values are hard-coded in the source while the verified Base indexer is being
+developed. They are not live readings, and this repository does not yet contain
+the raw transactions or a reproducible data pipeline needed to independently
+verify them.
 
-This starter does not use `wrangler.jsonc`.
+For that reason:
 
-## Included Shape
+- treat all displayed numbers as provisional research values;
+- do not interpret an `Onchain` badge as proof that this repository currently
+  fetches the value from Base;
+- treat the programmatic burn feed as a labeled research sample, not a live feed;
+- do not use the website as the sole basis for an investment decision.
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+The longer-term standard and intended verification rules are documented in
+[`PRODUCT-SPEC.md`](PRODUCT-SPEC.md). The site should be considered fully
+auditable only when the inputs, contract addresses, block ranges, transaction
+classifications, and downloadable datasets described there are published.
 
-## Workspace Auth Headers
+## A short guide to VVV and DIEM
 
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
+**VVV** is the Venice ecosystem token. New VVV entering supply is an emission;
+VVV permanently removed from supply is a burn. If emissions exceed burns, total
+supply grows and existing holders are diluted unless demand grows enough to
+compensate.
 
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
+**sVVV** represents VVV deposited in Venice's staking system. The dashboard does
+not assume that one sVVV always equals one deposited VVV; that relationship must
+be reconciled against the staking contract.
 
-Treat the full name as optional and fall back to email when it is absent:
+**DIEM** represents a perpetual daily entitlement to Venice API credits. It is
+not a stablecoin, debt claim, or proof of revenue. Creating DIEM requires locking
+sVVV, and DIEM used for API access can entitle its holder to up to $1 of credits
+per DIEM per day. Entitlement is capacity—not evidence that the credits were
+actually consumed.
 
-```tsx
-import { headers } from "next/headers";
+## How to read the evidence badges
 
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
+| Badge | Intended meaning | What it does not mean |
+|---|---|---|
+| `Onchain` | A direct contract value or decoded event | That the present static site fetched it live |
+| `Derived` | A calculation that should be reproducible from public inputs | That every input has already been published here |
+| `Disclosed` | A dated public statement from Venice | Independent onchain verification |
 
-  const displayName = fullName ?? email;
-  // ...
-}
-```
+The current snapshot uses `Onchain` and `Derived` to describe the **type of
+evidence the finished metric requires**. Until source records are published,
+these badges should not be read as a completed verification trail.
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## Metric glossary
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+### Headline metrics
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+| Metric | What it measures | Current calculation or interpretation |
+|---|---|---|
+| **Burn coverage** | The share of new VVV issuance offset by recurring burns | `organic burns ÷ gross emissions` over matching periods. Exceptional burns, including the 32.5M unclaimed-airdrop burn, are excluded from the headline rate. `100%` means burns equal emissions; below `100%` means supply is still expanding. |
+| **VVV total supply** | VVV that exists at the snapshot block | Intended to come from the canonical VVV contract's `totalSupply()`, not a market-data provider. The adjacent annualized net issuance is a rate, not an amount already added to supply. |
+| **VVV staked** | Underlying VVV deposited in the staking system | Must be reconciled with the staking contract and sVVV accounting. The percentage shown uses reported circulating supply as its denominator, which is not the same as total supply. |
+| **DIEM supply** | DIEM currently created and outstanding | Compared with the stated current DIEM target. It is a count of capacity tokens, not dollars, revenue, or API usage. |
+| **Capacity ceiling** | Maximum daily API credit entitlement represented by DIEM | `eligible DIEM × $1 per day`. It is a theoretical ceiling, not observed daily consumption. |
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+### Monetary policy
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+| Metric | Formula | How to interpret it |
+|---|---|---|
+| **Gross emissions** | VVV minted during the selected period | New token supply before any burns. It should be reconstructed from mint events and reconciled to changes in total supply. |
+| **Organic burns** | Recurring programmatic and qualifying discretionary supply destruction | Excludes exceptional one-time burns so an unusual historical event does not make the ongoing burn rate look stronger. Transfers to a dead address should be tracked separately if they do not reduce `totalSupply()`. |
+| **Net issuance** | `gross emissions − organic burns` | Positive values mean supply expanded during the comparison window; negative values would mean recurring burns exceeded emissions. |
+| **Annualized net issuance** | Selected-period net issuance scaled to one year | A run-rate comparison, not a forecast. Short windows can exaggerate temporary activity. |
+| **Net issuance as % of supply** | `annualized net issuance ÷ current total supply` | Approximate dilution rate if the selected run rate persisted and other conditions stayed constant. |
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+The `1M`, `3M`, and `6M` views annualize their selected windows. The `1Y` view
+shows its trailing twelve-month result. Values in the bar chart are comparative
+research series; the repository does not yet include their transaction-level
+inputs.
 
-## Useful Commands
+### VVV capital map
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+The capital map reconciles total VVV into mutually exclusive illustrative
+buckets:
 
-## Learn More
+| Bucket | Meaning |
+|---|---|
+| **Liquid / other** | Supply not assigned to one of the known staked, DIEM-locked, or controlled buckets under the current draft classification |
+| **Staked, unlocked** | VVV in the staking system that is not also committed behind DIEM |
+| **Locked for DIEM** | Underlying staked VVV committed to DIEM creation |
+| **Known controlled** | Identified treasury, team, vesting, or other controlled balances |
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+`Liquid / other` does not guarantee that every token is freely tradable.
+Likewise, `known controlled` is only as complete as the address-label registry.
+The current composition is explicitly illustrative pending verification of all
+treasury and vesting addresses.
+
+### DIEM metrics
+
+| Metric | Formula or definition | Main caveat |
+|---|---|---|
+| **DIEM target utilization** | `current DIEM supply ÷ current target supply` | The target and mint rules may be changeable; proximity to the target is not the same as market demand. |
+| **Current mint rate** | sVVV required to create one additional DIEM at the current point on the mint curve | Historical DIEM may have been created at different rates, so this cannot be multiplied by total DIEM supply to reconstruct all locked sVVV. |
+| **sVVV locked** | Underlying staking position committed behind DIEM | Must be read from verified locking-accounting state, not estimated solely from the current mint rate. |
+| **Maximum daily credit entitlement** | `DIEM eligible for API access × $1` | Credits refresh daily. Unused credits do not prove usage, cash received, or recognized revenue. |
+| **Annualized capacity** | `maximum daily entitlement × 365` | A theoretical service-capacity figure, not annual recurring revenue. |
+| **Market-implied payback** | `DIEM market price ÷ $365 maximum annual credits per DIEM` | Assumes maximum credit use every day and uninterrupted service. It is not a financial yield or guaranteed payback. |
+
+### Business signals
+
+| Signal | What may be inferred | What may not be inferred |
+|---|---|---|
+| **Subscription-linked burn** | A new qualifying purchase event when the execution path and amount logic make classification deterministic | Active subscriber count, renewal, churn, refund status, or recognized revenue |
+| **API-credit-linked burn** | A prepaid purchase proxy when the programmatic burn rule and payment path are verified | Actual inference usage or total Venice API revenue |
+| **x402 USDC top-up** | An onchain payment after the receiving address and purpose are verified | The payer's eventual consumption or company-wide revenue |
+| **Programmatic burn feed** | An example of how classified Base events will be displayed | A live or exhaustive transaction feed in the current version |
+
+Ambiguous burns should remain `unclassified`. A similar dollar amount alone is
+not enough evidence to assign a subscription tier or purchase type.
+
+## What an independent audit should verify
+
+1. Identify the canonical VVV, sVVV, DIEM, staking, locking, and API-access
+   contracts, including proxies and current implementations.
+2. Record the finalized Base block used for each snapshot.
+3. Reproduce supply from contract state and reconcile mint and burn events.
+4. Publish every address excluded from liquid supply and the reason for exclusion.
+5. Reconstruct locked VVV from historical contract accounting rather than the
+   latest DIEM mint rate.
+6. Link every classified purchase or burn to its Base transaction and store the
+   classification evidence.
+7. Archive market-price inputs with provider and timestamp.
+8. Confirm that chart periods use identical block-time windows for emissions and
+   burns.
+9. Retain unknown events as `unclassified` and surface stale or failed sources
+   instead of substituting zero.
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| `app/page.tsx` | Dashboard copy, snapshot values, formulas, and interactions |
+| `app/globals.css` | Visual system and responsive layout |
+| `app/layout.tsx` | Page metadata and social-preview configuration |
+| `PRODUCT-SPEC.md` | Intended data architecture, definitions, and auditability acceptance criteria |
+| `tests/dashboard-source.test.mjs` | Checks that critical caveats and methodology remain visible in source and documentation |
+
+Hosting configuration is retained because it serves the public website. The
+repository intentionally contains no wallet connection, trading, authentication,
+database example, or deployment tutorial.
+
+## Limitations and independence
+
+VVV Intelligence is informational, not investment advice. It is independent and
+is not affiliated with or endorsed by Venice AI.
+
+The dashboard cannot currently establish Venice's total revenue, ARR, churn,
+active subscriptions, or actual DIEM credit consumption. Any future metric that
+depends on a company disclosure or third-party proxy should show its date and
+source separately from onchain facts.

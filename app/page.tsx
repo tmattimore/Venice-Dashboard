@@ -2,6 +2,15 @@
 
 import { useState } from "react";
 
+const repositoryUrl = "https://github.com/tmattimore/Venice-Dashboard";
+const dashboardSourceUrl = `${repositoryUrl}/blob/main/app/page.tsx`;
+const methodologySourceUrl = `${repositoryUrl}/blob/main/README.md`;
+const baseScanContracts = {
+  vvv: "https://basescan.org/token/0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf",
+  staking: "https://basescan.org/address/0x321b7ff75154472B18EDb199033fF4D116F340Ff",
+  diem: "https://basescan.org/token/0xf4d97f2da56e8c3098f3a8d538db630a2606a024",
+};
+
 const policyWindows = {
   "1M": {
     series: [
@@ -75,9 +84,33 @@ const confidence = {
   disclosed: { label: "Disclosed", className: "confidence disclosed" },
 };
 
-function Confidence({ kind }: { kind: keyof typeof confidence }) {
+function Confidence({
+  kind,
+  href,
+  label,
+}: {
+  kind: keyof typeof confidence;
+  href?: string;
+  label?: string;
+}) {
   const item = confidence[kind];
-  return <span className={item.className}>{item.label}</span>;
+  const badge = <>{item.label}{href ? <span aria-hidden="true"> ↗</span> : null}</>;
+
+  if (href) {
+    return (
+      <a
+        className={`${item.className} confidence-link`}
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={label ?? `View ${item.label} source on BaseScan`}
+      >
+        {badge}
+      </a>
+    );
+  }
+
+  return <span className={item.className}>{badge}</span>;
 }
 
 function MiniSparkline({ points, color = "var(--aqua)" }: { points: number[]; color?: string }) {
@@ -119,6 +152,7 @@ export default function Home() {
           <a href="#diem">DIEM</a>
           <a href="#signals">Signals</a>
           <a href="#methodology">Methodology</a>
+          <a href={repositoryUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
         </nav>
         <div className="network-status">
           <span className="status-dot" />
@@ -160,7 +194,11 @@ export default function Home() {
         <article className="metric-card">
           <div className="metric-top">
             <span>VVV total supply</span>
-            <Confidence kind="chain" />
+            <Confidence
+              kind="chain"
+              href={baseScanContracts.vvv}
+              label="View the VVV token contract on BaseScan"
+            />
           </div>
           <div className="metric-value">80.6<span>M</span></div>
           <div className="metric-sub positive">+2.41M annualized net issuance</div>
@@ -170,7 +208,11 @@ export default function Home() {
         <article className="metric-card">
           <div className="metric-top">
             <span>VVV staked</span>
-            <Confidence kind="chain" />
+            <Confidence
+              kind="chain"
+              href={baseScanContracts.staking}
+              label="View the sVVV staking contract on BaseScan"
+            />
           </div>
           <div className="metric-value">33.0<span>M</span></div>
           <div className="metric-sub">68% of reported circulating supply</div>
@@ -180,7 +222,11 @@ export default function Home() {
         <article className="metric-card">
           <div className="metric-top">
             <span>DIEM supply</span>
-            <Confidence kind="chain" />
+            <Confidence
+              kind="chain"
+              href={baseScanContracts.diem}
+              label="View the DIEM token contract on BaseScan"
+            />
           </div>
           <div className="metric-value">37,180</div>
           <div className="metric-sub">97.8% of current 38K target</div>
@@ -209,6 +255,9 @@ export default function Home() {
             ))}
           </div>
         </div>
+        <a className="audit-link" href={dashboardSourceUrl} target="_blank" rel="noreferrer">
+          Audit monetary-policy values on GitHub <span>↗</span>
+        </a>
 
         <div className="policy-grid">
           <article className="panel chart-panel">
@@ -286,8 +335,15 @@ export default function Home() {
             <h2>Tokenized inference</h2>
             <p>DIEM is perpetual daily API capacity—not debt, not a stablecoin.</p>
           </div>
-          <Confidence kind="chain" />
+          <Confidence
+            kind="chain"
+            href={baseScanContracts.diem}
+            label="View the DIEM token contract on BaseScan"
+          />
         </div>
+        <a className="audit-link" href={dashboardSourceUrl} target="_blank" rel="noreferrer">
+          Audit DIEM values on GitHub <span>↗</span>
+        </a>
 
         <div className="diem-grid">
           <article className="panel curve-panel">
@@ -333,6 +389,9 @@ export default function Home() {
           </div>
           <Confidence kind="derived" />
         </div>
+        <a className="audit-link" href={dashboardSourceUrl} target="_blank" rel="noreferrer">
+          Audit business-signal examples on GitHub <span>↗</span>
+        </a>
 
         <div className="signals-grid">
           <article className="panel feed-panel">
@@ -392,6 +451,14 @@ export default function Home() {
             derived calculations; dated company disclosures never masquerade as
             onchain facts.
           </p>
+          <p>
+            The current snapshot values are public in the repository. Read the
+            metric glossary and audit limitations before relying on a number.
+          </p>
+          <div className="method-source-links">
+            <a href={methodologySourceUrl} target="_blank" rel="noreferrer">Metric glossary on GitHub ↗</a>
+            <a href={dashboardSourceUrl} target="_blank" rel="noreferrer">Dashboard source ↗</a>
+          </div>
           <div className="confidence-key">
             <Confidence kind="chain" /><span>Direct contract state or decoded event</span>
             <Confidence kind="derived" /><span>Reproducible calculation from public inputs</span>
@@ -416,7 +483,10 @@ export default function Home() {
           <span><strong>VVV Intelligence</strong><small>Independent research</small></span>
         </div>
         <p>Data is informational and not investment advice. Not affiliated with or endorsed by Venice AI.</p>
-        <div><a href="#top">Back to top ↑</a></div>
+        <div className="footer-links">
+          <a href={repositoryUrl} target="_blank" rel="noreferrer">Audit on GitHub ↗</a>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
     </main>
   );
