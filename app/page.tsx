@@ -1,0 +1,362 @@
+"use client";
+
+import { useState } from "react";
+
+const netSeries = [
+  { month: "Feb", emissions: 500, burns: 42 },
+  { month: "Mar", emissions: 500, burns: 51 },
+  { month: "Apr", emissions: 417, burns: 44 },
+  { month: "May", emissions: 417, burns: 49 },
+  { month: "Jun", emissions: 333, burns: 57 },
+  { month: "Jul", emissions: 250, burns: 53 },
+];
+
+const burnFeed = [
+  { type: "API credits", amount: "0.42 VVV", value: "$5.00", time: "14:32", tone: "cyan" },
+  { type: "New Pro+", amount: "0.41 VVV", value: "$5.00", time: "14:19", tone: "violet" },
+  { type: "New Max", amount: "0.82 VVV", value: "$10.00", time: "13:54", tone: "amber" },
+  { type: "New Pro", amount: "0.16 VVV", value: "$2.00", time: "13:47", tone: "green" },
+];
+
+const confidence = {
+  chain: { label: "Onchain", className: "confidence onchain" },
+  derived: { label: "Derived", className: "confidence derived" },
+  disclosed: { label: "Disclosed", className: "confidence disclosed" },
+};
+
+function Confidence({ kind }: { kind: keyof typeof confidence }) {
+  const item = confidence[kind];
+  return <span className={item.className}>{item.label}</span>;
+}
+
+function MiniSparkline({ points, color = "var(--aqua)" }: { points: number[]; color?: string }) {
+  const max = Math.max(...points);
+  return (
+    <div className="sparkline" aria-hidden="true">
+      {points.map((point, index) => (
+        <span
+          key={index}
+          style={{
+            height: `${Math.max(12, (point / max) * 100)}%`,
+            background: color,
+            opacity: 0.35 + index / points.length / 1.8,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function Home() {
+  const [window, setWindow] = useState("6M");
+  const [methodOpen, setMethodOpen] = useState(false);
+
+  return (
+    <main>
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="Venice VVV Intelligence home">
+          <span className="brand-mark">V</span>
+          <span>
+            <strong>VVV Intelligence</strong>
+            <small>Independent Venice analytics</small>
+          </span>
+        </a>
+        <nav aria-label="Primary navigation">
+          <a href="#supply">Supply</a>
+          <a href="#diem">DIEM</a>
+          <a href="#signals">Signals</a>
+          <a href="#methodology">Methodology</a>
+        </nav>
+        <div className="network-status">
+          <span className="status-dot" />
+          Base mainnet
+        </div>
+      </header>
+
+      <section className="hero" id="top">
+        <div>
+          <div className="eyebrow">Venice token economy · Research snapshot</div>
+          <h1>Is Venice growth<br />reaching <em>VVV?</em></h1>
+          <p className="hero-copy">
+            Follow dilution, burns, capital lock-up, and tokenized inference in one
+            investor-grade view.
+          </p>
+        </div>
+        <div className="hero-aside">
+          <div className="snapshot-label">Snapshot date</div>
+          <strong>23 JUL 2026</strong>
+          <p>Historical research values while the verified Base indexer is being connected.</p>
+          <a href="#methodology">Read data policy <span>↗</span></a>
+        </div>
+      </section>
+
+      <section className="headline-grid" aria-label="Headline metrics">
+        <article className="metric-card featured">
+          <div className="metric-top">
+            <span>Burn coverage</span>
+            <Confidence kind="derived" />
+          </div>
+          <div className="metric-value">19.6<span>%</span></div>
+          <div className="metric-sub">of current emissions offset</div>
+          <div className="coverage-track"><span style={{ width: "19.6%" }} /></div>
+          <div className="metric-foot">
+            <span>Organic burns</span><strong>588K / yr</strong>
+          </div>
+        </article>
+
+        <article className="metric-card">
+          <div className="metric-top">
+            <span>VVV total supply</span>
+            <Confidence kind="chain" />
+          </div>
+          <div className="metric-value">80.6<span>M</span></div>
+          <div className="metric-sub positive">+2.41M annualized net issuance</div>
+          <MiniSparkline points={[63, 66, 69, 72, 76, 81]} />
+        </article>
+
+        <article className="metric-card">
+          <div className="metric-top">
+            <span>VVV staked</span>
+            <Confidence kind="chain" />
+          </div>
+          <div className="metric-value">33.0<span>M</span></div>
+          <div className="metric-sub">68% of reported circulating supply</div>
+          <MiniSparkline points={[42, 50, 55, 61, 65, 68]} color="var(--violet)" />
+        </article>
+
+        <article className="metric-card">
+          <div className="metric-top">
+            <span>DIEM supply</span>
+            <Confidence kind="chain" />
+          </div>
+          <div className="metric-value">37,180</div>
+          <div className="metric-sub">97.8% of current 38K target</div>
+          <div className="target-track"><span style={{ width: "97.8%" }} /></div>
+          <div className="metric-foot"><span>Capacity ceiling</span><strong>$37.2K / day</strong></div>
+        </article>
+      </section>
+
+      <section className="section" id="supply">
+        <div className="section-heading">
+          <div>
+            <span className="section-number">01</span>
+            <h2>Monetary policy</h2>
+            <p>What Venice emits versus what the ecosystem removes.</p>
+          </div>
+          <div className="range-control" aria-label="Chart time range">
+            {["1M", "3M", "6M", "1Y"].map((item) => (
+              <button
+                key={item}
+                className={window === item ? "active" : ""}
+                onClick={() => setWindow(item)}
+                aria-pressed={window === item}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="policy-grid">
+          <article className="panel chart-panel">
+            <div className="panel-head">
+              <div>
+                <span className="panel-kicker">Monthly VVV flow</span>
+                <h3>Emissions still outpace burns</h3>
+              </div>
+              <div className="legend"><span className="emission-key" /> Emissions <span className="burn-key" /> Burns</div>
+            </div>
+            <div className="flow-chart" role="img" aria-label="Monthly VVV emissions compared with burns">
+              {netSeries.map((item) => (
+                <div className="chart-column" key={item.month}>
+                  <div className="bars">
+                    <span className="emission-bar" style={{ height: `${item.emissions / 5}px` }} />
+                    <span className="burn-bar" style={{ height: `${Math.max(10, item.burns / 1.1)}px` }} />
+                  </div>
+                  <small>{item.month}</small>
+                </div>
+              ))}
+            </div>
+            <div className="chart-note">
+              <span>Current run rate</span>
+              <strong>+3.0M emitted</strong>
+              <strong>−0.59M organic burns</strong>
+            </div>
+          </article>
+
+          <article className="panel net-panel">
+            <div className="panel-kicker">Annualized net issuance</div>
+            <div className="net-number">+2.41M</div>
+            <div className="net-percent">≈ 3.0% of total supply</div>
+            <div className="equation">
+              <div><span>Gross emissions</span><strong>+3.00M</strong></div>
+              <div><span>Organic burns</span><strong>−0.59M</strong></div>
+              <div className="result"><span>Net issuance</span><strong>+2.41M</strong></div>
+            </div>
+            <p className="fine-print">Excludes the exceptional 32.5M unclaimed-airdrop burn.</p>
+          </article>
+        </div>
+
+        <article className="supply-strip">
+          <div>
+            <span className="panel-kicker">VVV capital map</span>
+            <h3>Where the supply sits</h3>
+          </div>
+          <div className="supply-composition" aria-label="VVV supply composition">
+            <span className="liquid" style={{ width: "46.5%" }} />
+            <span className="staked" style={{ width: "30%" }} />
+            <span className="locked" style={{ width: "10.5%" }} />
+            <span className="controlled" style={{ width: "13%" }} />
+          </div>
+          <div className="composition-legend">
+            <div><i className="liquid-dot" /><span>Liquid / other</span><strong>37.5M</strong></div>
+            <div><i className="staked-dot" /><span>Staked, unlocked</span><strong>24.5M</strong></div>
+            <div><i className="locked-dot" /><span>Locked for DIEM</span><strong>8.5M</strong></div>
+            <div><i className="controlled-dot" /><span>Known controlled*</span><strong>10.1M</strong></div>
+          </div>
+          <p className="fine-print">Illustrative reconciliation pending complete treasury and vesting address verification.</p>
+        </article>
+      </section>
+
+      <section className="section" id="diem">
+        <div className="section-heading">
+          <div>
+            <span className="section-number">02</span>
+            <h2>Tokenized inference</h2>
+            <p>DIEM is perpetual daily API capacity—not debt, not a stablecoin.</p>
+          </div>
+          <Confidence kind="chain" />
+        </div>
+
+        <div className="diem-grid">
+          <article className="panel curve-panel">
+            <div className="panel-kicker">Mint curve position</div>
+            <h3>Capacity is nearing its target</h3>
+            <div className="curve-visual">
+              <div className="curve-line" />
+              <span className="curve-marker"><i />37,180</span>
+              <span className="target-marker">38K target</span>
+            </div>
+            <div className="curve-stats">
+              <div><span>Current mint rate</span><strong>≈112 sVVV</strong><small>per DIEM</small></div>
+              <div><span>sVVV locked</span><strong>≈8.6M</strong><small>continues at 80% yield</small></div>
+            </div>
+          </article>
+
+          <article className="panel capacity-panel">
+            <span className="panel-kicker">Maximum credit entitlement</span>
+            <div className="capacity-value">$37,180<span>/ day</span></div>
+            <div className="capacity-annual">$13.57M annualized capacity</div>
+            <div className="warning">
+              <strong>Capacity ≠ usage</strong>
+              <p>Credits refresh daily. Venice does not publish how much entitled capacity is actually consumed.</p>
+            </div>
+          </article>
+
+          <article className="panel payback-panel">
+            <span className="panel-kicker">Market-implied payback</span>
+            <div className="payback-value">3.75<span>years</span></div>
+            <p>At a $1,370 DIEM price and maximum use of $365 in annual credits.</p>
+            <div className="formula">$1,370 ÷ $365 = 3.75</div>
+            <small>Not a financial yield. Depends on usage and Venice service continuity.</small>
+          </article>
+        </div>
+      </section>
+
+      <section className="section" id="signals">
+        <div className="section-heading">
+          <div>
+            <span className="section-number">03</span>
+            <h2>Business signals</h2>
+            <p>What Base can reveal—and what it cannot.</p>
+          </div>
+          <Confidence kind="derived" />
+        </div>
+
+        <div className="signals-grid">
+          <article className="panel feed-panel">
+            <div className="panel-head">
+              <div>
+                <span className="panel-kicker">Programmatic burn feed</span>
+                <h3>Qualifying events</h3>
+              </div>
+              <span className="live-chip"><i /> Research sample</span>
+            </div>
+            <div className="burn-feed">
+              {burnFeed.map((item, index) => (
+                <div className="burn-row" key={index}>
+                  <span className={`burn-icon ${item.tone}`}>↓</span>
+                  <div><strong>{item.type}</strong><small>{item.time} UTC · Base</small></div>
+                  <span>{item.amount}</span>
+                  <strong>{item.value}</strong>
+                </div>
+              ))}
+            </div>
+            <a className="text-link" href="#methodology">How events are classified <span>→</span></a>
+          </article>
+
+          <article className="panel truth-panel">
+            <span className="panel-kicker">Observable business layer</span>
+            <h3>Purchases, not revenue</h3>
+            <div className="truth-list">
+              <div>
+                <span className="truth-mark yes">✓</span>
+                <p><strong>New subscription events</strong><small>Tier-weighted programmatic burns</small></p>
+              </div>
+              <div>
+                <span className="truth-mark yes">✓</span>
+                <p><strong>API credit purchases</strong><small>5% burn program; prepaid billings proxy</small></p>
+              </div>
+              <div>
+                <span className="truth-mark partial">~</span>
+                <p><strong>x402 USDC top-ups</strong><small>Attributable after receiver verification</small></p>
+              </div>
+              <div>
+                <span className="truth-mark no">×</span>
+                <p><strong>ARR, churn & API usage</strong><small>Not publicly observable onchain</small></p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="methodology" id="methodology">
+        <div>
+          <span className="section-number">04</span>
+          <h2>Trust the method,<br />not the headline.</h2>
+        </div>
+        <div className="method-content">
+          <p>
+            Every metric is labeled by evidence class. Raw contract state outranks
+            derived calculations; dated company disclosures never masquerade as
+            onchain facts.
+          </p>
+          <div className="confidence-key">
+            <Confidence kind="chain" /><span>Direct contract state or decoded event</span>
+            <Confidence kind="derived" /><span>Reproducible calculation from public inputs</span>
+            <Confidence kind="disclosed" /><span>Dated public statement from Venice</span>
+          </div>
+          <button className="method-button" onClick={() => setMethodOpen(!methodOpen)} aria-expanded={methodOpen}>
+            {methodOpen ? "Close methodology" : "Open methodology"} <span>{methodOpen ? "−" : "+"}</span>
+          </button>
+          {methodOpen && (
+            <div className="method-detail">
+              <p><strong>Burn coverage</strong> = recurring organic burns ÷ gross emissions over matching windows.</p>
+              <p><strong>Activated capacity</strong> = DIEM deposited for API access × $1/day. It does not measure credits consumed.</p>
+              <p><strong>Supply policy</strong> excludes exceptional airdrop burns from the headline run rate.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <footer>
+        <div className="brand footer-brand">
+          <span className="brand-mark">V</span>
+          <span><strong>VVV Intelligence</strong><small>Independent research</small></span>
+        </div>
+        <p>Data is informational and not investment advice. Not affiliated with or endorsed by Venice AI.</p>
+        <div><a href="#top">Back to top ↑</a></div>
+      </footer>
+    </main>
+  );
+}
